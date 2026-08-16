@@ -1,0 +1,34 @@
+# CI workflow template for llmfix
+# Place at .github/workflows/ci.yml after granting the repository workflow permission.
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - name: llmfix self-check
+        run: |
+          printf '%s\n' '{"request":{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"ci smoke"}],"args":{"temperature":0.2}},"response":{"chunks":["Hello"," world","!"]},"recorded_at":1700000001}' > /tmp/ci.jsonl
+          node dist/tools/llmfix.js --policy examples/llmfix.policy.json --cassette /tmp/ci.jsonl
+      - name: llmfix fails closed
+        run: |
+          printf '%s\n' 'not json' > /tmp/bad.jsonl
+          node dist/tools/llmfix.js --policy examples/llmfix.policy.json --cassette /tmp/bad.jsonl
+          test $? -eq 1
+      - name: llmfix records gate new entries
+        run: |
+          printf '%s\n' '{"request":{"model":"gpt-4.1-mini","messages":[],"args":{"temperature":0.2}},"recorded_new":true}' > /tmp/new.jsonl
+          node dist/tools/llmfix.js --policy examples/llmfix.policy.json --cassette /tmp/new.jsonl --record

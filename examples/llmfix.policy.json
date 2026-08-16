@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "llmfix/v1",
+  "name": "assistant-worker",
+  "rules": [
+    {
+      "id": "vocab",
+      "type": "modelVocabulary",
+      "params": { "models": ["gpt-4.1-mini", "claude-sonnet-4-5"] },
+      "severity": "violation"
+    },
+    {
+      "id": "required-args",
+      "type": "requiredParams",
+      "params": { "params": ["temperature"] },
+      "severity": "violation"
+    },
+    {
+      "id": "banned-args",
+      "type": "forbiddenParams",
+      "params": { "params": ["unsafe_param"] },
+      "severity": "violation"
+    },
+    {
+      "id": "args-schema",
+      "type": "argSchema",
+      "params": {
+        "path": "args",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "temperature": { "type": "number" },
+            "tools": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      },
+      "severity": "violation"
+    },
+    {
+      "id": "token-cap",
+      "type": "maxTokens",
+      "params": { "max": 4096 },
+      "severity": "violation"
+    },
+    {
+      "id": "stream-shape",
+      "type": "streamChunks",
+      "params": { "count": 3 },
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+llmfix — NOTICE
+
+This product uses the following third-party components, under the licenses indicated.
+
+Development and testing dependencies only (not shipped in the runtime bundle):
+
+- esbuild (MIT) — https://esbuild.github.io/
+- TypeScript (Apache-2.0) — https://www.typescriptlang.org/
+- Vitest (MIT) — https://vitest.dev/
+- node type definitions (MIT) — https://github.com/DefinitelyTyped/DefinitelyTyped
+
+Motivation and research references:
+
+- "Structured logs are great… until you actually have to read them in dev" — r/golang: https://www.reddit.com/r/golang/comments/1rfi1e6/
+- Rails issue #50452 "Add structured logging next to developer logging": https://github.com/rails/rails/issues/50452
+- "Grepping logs is still terrible" — Hacker News: https://news.ycombinator.com/item?id=9504028
